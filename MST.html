@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renovation Budget Tracker 2026 - GUC</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary: #1F4E78;
+  --secondary: #2E75B6;
+  --accent: #D9EAF7;
+  --bg: #0D1B2A;
+  --surface: #112236;
+  --surface2: #162B44;
+  --surface3: #1A3351;
+  --border: rgba(46,117,182,0.18);
+  --text: #E8F1FB;
+  --text-muted: #7DA8CC;
+  --green: #22C55E;
+  --orange: #F59E0B;
+  --red: #EF4444;
+  --dark-red: #7F1D1D;
+  --gold: #FBBF24;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--secondary);border-radius:3px;}
+
+header{background:linear-gradient(135deg,var(--primary) 0%,#0a2a45 100%);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(8px);}
+.header-inner{max-width:1600px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--secondary),#5BA4D4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text h1{font-size:16px;font-weight:700;letter-spacing:0.5px;color:#fff;}
+.logo-text span{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;}
+.header-actions{display:flex;gap:10px;align-items:center;}
+.badge{background:rgba(34,197,94,0.15);color:var(--green);font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid rgba(34,197,94,0.3);font-family:'DM Mono',monospace;}
+
+.nav-tabs{background:var(--surface);border-bottom:1px solid var(--border);}
+.nav-tabs-inner{max-width:1600px;margin:0 auto;padding:0 24px;display:flex;gap:4px;}
+.tab-btn{padding:12px 18px;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:#fff;border-bottom-color:var(--secondary);}
+.tab-btn .t-icon{font-size:15px;}
+
+main{max-width:1600px;margin:0 auto;padding:24px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.cards-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--secondary),#5BA4D4);}
+.stat-card.green::before{background:linear-gradient(90deg,var(--green),#86EFAC);}
+.stat-card.orange::before{background:linear-gradient(90deg,var(--orange),#FCD34D);}
+.stat-card.red::before{background:linear-gradient(90deg,var(--red),#FCA5A5);}
+.stat-label{font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-family:'DM Mono',monospace;}
+.stat-value{font-size:22px;font-weight:700;color:#fff;margin-bottom:4px;}
+.stat-sub{font-size:12px;color:var(--text-muted);}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-size:15px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';width:3px;height:18px;background:var(--secondary);border-radius:2px;display:inline-block;}
+
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:linear-gradient(135deg,var(--secondary),#1a5ea3);color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(46,117,182,0.4);}
+.btn-success{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff;}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--secondary);}
+/* PDF button - warm red tone */
+.btn-pdf{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none;}
+.btn-pdf:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(192,57,43,0.45);}
+/* Excel button - green tone */
+.btn-excel{background:linear-gradient(135deg,#1a7a3c,#21a453);color:#fff;border:none;}
+.btn-excel:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,122,60,0.45);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:7px;}
+
+/* Export toolbar in expenses tab */
+.export-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.export-divider{width:1px;height:22px;background:var(--border);margin:0 4px;}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface2);}
+th{padding:12px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.8px;text-transform:uppercase;font-family:'DM Mono',monospace;}
+td{padding:13px 16px;font-size:13px;border-top:1px solid var(--border);}
+tbody tr:hover{background:rgba(46,117,182,0.06);}
+.mono{font-family:'DM Mono',monospace;font-size:12px;}
+
+.prog-wrap{min-width:120px;}
+.prog-bar{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+.prog-fill.green{background:var(--green);}
+.prog-fill.orange{background:var(--orange);}
+.prog-fill.red{background:var(--red);}
+.prog-fill.dark-red{background:#DC2626;}
+.prog-pct{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);}
+
+.status-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;}
+.s-good{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.25);}
+.s-warn{background:rgba(245,158,11,0.12);color:var(--orange);border:1px solid rgba(245,158,11,0.25);}
+.s-danger{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.25);}
+.s-exceed{background:rgba(127,29,29,0.3);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);}
+.s-pending{background:rgba(96,165,250,0.12);color:#93C5FD;border:1px solid rgba(96,165,250,0.25);}
+.s-approved{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.25);}
+.s-progress{background:rgba(251,191,36,0.12);color:var(--gold);border:1px solid rgba(251,191,36,0.25);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;backdrop-filter:blur(4px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(0.95);transition:transform 0.25s;box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+.modal-overlay.open .modal{transform:scale(1);}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-header h2{font-size:16px;font-weight:600;}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.single{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+label{font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:0.5px;}
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;transition:border-color 0.2s;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary);}
+select option{background:var(--surface2);}
+textarea{resize:vertical;min-height:80px;}
+.input-prefix{position:relative;}
+.input-prefix input{padding-left:52px;}
+.input-prefix::before{content:'QAR';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;z-index:1;pointer-events:none;}
+
+.alert{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.alert-warn{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--orange);}
+.alert-danger{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red);}
+.alert-success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:var(--green);}
+.alert{display:none;}
+.alert.show{display:flex;}
+
+.filters-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.filter-group{display:flex;flex-direction:column;gap:5px;}
+.filter-group label{font-size:11px;color:var(--text-muted);letter-spacing:0.5px;}
+.filter-group input,.filter-group select{min-width:140px;}
+
+.compound-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+.compound-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.compound-card-header{background:var(--surface2);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;}
+.compound-card-header h3{font-size:14px;font-weight:600;}
+.compound-card-body{padding:0;}
+.compound-card-body table{width:100%;}
+.compound-card-body td{padding:10px 18px;font-size:13px;border-top:1px solid rgba(255,255,255,0.04);}
+.compound-card-body td:last-child{text-align:right;font-family:'DM Mono',monospace;color:var(--gold);}
+.compound-card-footer{padding:12px 18px;background:var(--surface2);display:flex;justify-content:space-between;font-size:13px;border-top:1px solid var(--border);}
+
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.chart-title{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:16px;letter-spacing:0.5px;text-transform:uppercase;font-family:'DM Mono',monospace;}
+.chart-wrap{height:220px;position:relative;}
+
+.search-box{position:relative;flex:1;max-width:320px;}
+.search-box input{width:100%;padding-left:36px;}
+.search-box::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-muted);}
+.empty-state .icon{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:14px;}
+
+.exceed-banner{background:rgba(127,29,29,0.3);border:1px solid rgba(239,68,68,0.4);border-radius:10px;padding:12px 16px;margin-bottom:20px;color:#FCA5A5;font-size:13px;display:flex;align-items:center;gap:8px;}
+
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);box-shadow:var(--shadow);animation:slideIn 0.3s ease;display:flex;align-items:center;gap:8px;max-width:320px;}
+.toast-item.success{border-color:rgba(34,197,94,0.4);}
+.toast-item.error{border-color:rgba(239,68,68,0.4);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.amount-positive{color:var(--green);}
+.amount-negative{color:var(--red);}
+.amount-neutral{color:var(--gold);}
+
+@media(max-width:900px){
+  .cards-row{grid-template-columns:1fr 1fr;}
+  .charts-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .cards-row{grid-template-columns:1fr;}
+  .header-inner{padding:0 16px;}
+  main{padding:16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🏗️</div>
+      <div class="logo-text">
+        <h1>Renovation Budget Tracker - MST</h1>
+        <span>Gulf United Real Estates - 2026</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge">● LIVE</span>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addExpenseModal')">+ Add Expense</button>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('addCompoundModal')">+ Compound</button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('dashboard')"><span class="t-icon">📊</span>Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('budget')"><span class="t-icon">💰</span>Budget Summary</button>
+    <button class="tab-btn" onclick="switchTab('expenses')"><span class="t-icon">📋</span>Expenses</button>
+    <button class="tab-btn" onclick="switchTab('breakdown')"><span class="t-icon">🏢</span>Compound Breakdown</button>
+    <button class="tab-btn" onclick="switchTab('charts')"><span class="t-icon">📈</span>Analytics</button>
+  </div>
+</div>
+
+<main>
+
+<!-- DASHBOARD TAB -->
+<div id="tab-dashboard" class="tab-content active">
+  <div id="exceed-banners"></div>
+  <div class="cards-row" id="statsCards"></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Budget vs Spent — All Compounds</div>
+      <div class="chart-wrap"><canvas id="budgetVsSpentChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Remaining Budget Distribution</div>
+      <div class="chart-wrap"><canvas id="remainingChart"></canvas></div>
+    </div>
+  </div>
+  <div class="section-header">
+    <div class="section-title">Quick Overview</div>
+    <button class="btn btn-ghost btn-sm" onclick="switchTab('budget')">View Full Table →</button>
+  </div>
+  <div class="table-wrap">
+    <table id="dashSummaryTable">
+      <thead><tr>
+        <th>SN</th><th>Compound Name</th><th>Total Budget (QAR)</th><th>Spent (QAR)</th><th>Remaining (QAR)</th><th>Utilization</th><th>Status</th>
+      </tr></thead>
+      <tbody id="dashSummaryBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BUDGET TAB -->
+<div id="tab-budget" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Budget Summary</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="exportBudgetCSV()">⬇ CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportPDF()">⬇ PDF</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addCompoundModal')">+ Add Compound</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>SN</th><th>Compound Name</th><th>Total Budget (QAR)</th><th>Spent (QAR)</th><th>Remaining (QAR)</th><th>Utilization</th><th>Status</th><th>Remarks</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="budgetTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EXPENSES TAB -->
+<div id="tab-expenses" class="tab-content">
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>COMPOUND</label>
+      <select id="filterCompound" onchange="renderExpenses()">
+        <option value="">All Compounds</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>STATUS</label>
+      <select id="filterStatus" onchange="renderExpenses()">
+        <option value="">All Statuses</option>
+        <option>Pending</option>
+        <option>In Progress</option>
+        <option>Approved</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>DATE FROM</label>
+      <input type="date" id="filterDateFrom" onchange="renderExpenses()">
+    </div>
+    <div class="filter-group">
+      <label>DATE TO</label>
+      <input type="date" id="filterDateTo" onchange="renderExpenses()">
+    </div>
+    <div class="search-box">
+      <label>SEARCH</label>
+      <input type="text" placeholder="Unit, Status, description..." id="filterSearch" oninput="renderExpenses()">
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="clearFilters()">✕ Clear</button>
+  </div>
+
+  <!-- Export + Add row -->
+  <div class="section-header" style="margin-bottom:16px;">
+    <div class="section-title">Expense Records</div>
+    <div class="export-bar">
+      <button class="btn btn-excel btn-sm" onclick="exportExpensesExcel()" title="Download as Excel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Excel
+      </button>
+      <button class="btn btn-pdf btn-sm" onclick="exportExpensesPDF()" title="Download as PDF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        PDF
+      </button>
+      <div class="export-divider"></div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addExpenseModal')">+ Add Expense</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>SN</th><th>Compound</th><th>Unit No.</th><th>Description</th><th>Amount (QAR)</th><th>Approved Date</th><th>Requested Date</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="expensesTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BREAKDOWN TAB -->
+<div id="tab-breakdown" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Compound Expense Breakdown</div>
+  </div>
+  <div class="compound-grid" id="compoundGrid"></div>
+</div>
+
+<!-- CHARTS TAB -->
+<div id="tab-charts" class="tab-content">
+  <div class="cards-row" id="analyticsCards"></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Budget vs Spent by Compound</div>
+      <div class="chart-wrap"><canvas id="barChart2"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly Spending Trend</div>
+      <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Compound Expense Share</div>
+      <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Budget Utilization %</div>
+      <div class="chart-wrap"><canvas id="utilizationChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ADD COMPOUND MODAL -->
+<div class="modal-overlay" id="addCompoundModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="compoundModalTitle">Add New Compound</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('addCompoundModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCompoundId">
+      <div class="form-row single">
+        <div class="form-group">
+          <label>COMPOUND NAME *</label>
+          <input type="text" id="compoundName" placeholder="e.g., Cascade-01">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>TOTAL BUDGET (QAR) *</label>
+          <div class="input-prefix">
+            <input type="number" id="compoundBudget" placeholder="0.00" min="0">
+          </div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>REMARKS</label>
+          <textarea id="compoundRemarks" placeholder="Optional notes..."></textarea>
+        </div>
+      </div>
+      <div id="compoundAlert" class="alert alert-danger"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addCompoundModal')">Cancel</button>
+      <button class="btn btn-success" onclick="saveCompound()">💾 Save Compound</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE MODAL -->
+<div class="modal-overlay" id="addExpenseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="expenseModalTitle">Add New Expense</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('addExpenseModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editExpenseId">
+      <div class="form-row single">
+        <div class="form-group">
+          <label>COMPOUND *</label>
+          <select id="expenseCompound">
+            <option value="">— Select Compound —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>UNIT NUMBER *</label>
+          <input type="text" id="expenseUnit" placeholder="e.g., CS-143">
+        </div>
+        <div class="form-group">
+          <label>Approved Date</label>
+          <input type="date" id="expenseVendor" placeholder="Vendor name">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>DESCRIPTION *</label>
+          <input type="text" id="expenseDesc" placeholder="Work description">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>AMOUNT (QAR) *</label>
+          <div class="input-prefix">
+            <input type="number" id="expenseAmount" placeholder="0.00" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>DATE *</label>
+          <input type="date" id="expenseDate">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>STATUS</label>
+          <select id="expenseStatus">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Approved">Approved</option>
+          </select>
+        </div>
+      </div>
+      <div id="expenseAlert" class="alert"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addExpenseModal')">Cancel</button>
+      <button class="btn btn-success" onclick="saveExpense()">💾 Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2>⚠ Confirm Delete</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('deleteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="deleteMessage" style="color:var(--text-muted);font-size:14px;line-height:1.6;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" id="deleteConfirmBtn">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================== STATE =====================
+let compounds = JSON.parse(localStorage.getItem('rbt_compounds') || '[]');
+let expenses = JSON.parse(localStorage.getItem('rbt_expenses') || '[]');
+let charts = {};
+
+// ===================== SEED DATA =====================
+function seedData(){
+  if(compounds.length > 0) return;
+  compounds = [
+    {id:1, name:'Cascade-01', budget:500000, remarks:'Phase 1 renovation'},
+    {id:2, name:'Cascade-02', budget:400000, remarks:'Phase 2 renovation'},
+    {id:3, name:'Ruby', budget:600000, remarks:'Premium block'},
+    {id:4, name:'Diamond', budget:350000, remarks:''},
+    {id:5, name:'Sapphire', budget:280000, remarks:''},
+    {id:6, name:'Pearl Garden', budget:450000, remarks:'Garden wing'},
+    {id:7, name:'Ewan Garden', budget:320000, remarks:''},
+    {id:8, name:'Najma', budget:500000, remarks:'Central block'},
+    {id:9, name:'IAD Building', budget:700000, remarks:'Administrative'}
+  ];
+  expenses = [
+    {id:1, compoundId:1, unit:'CS-143', desc:'Bathroom renovation', amount:14500, vendor:'Al Muftah', date:'2026-01-15', status:'Approved'},
+    {id:2, compoundId:1, unit:'CS-011 Tennis Court', desc:'Court resurfacing', amount:25000, vendor:'Sports Arabia', date:'2026-01-22', status:'Approved'},
+    {id:3, compoundId:1, unit:'CS-106', desc:'Full apartment fit-out', amount:36700, vendor:'Interior Pro', date:'2026-02-10', status:'In Progress'},
+    {id:4, compoundId:1, unit:'CS-205', desc:'Kitchen upgrade', amount:18900, vendor:'HomePro', date:'2026-02-18', status:'Pending'},
+    {id:5, compoundId:1, unit:'CS-312', desc:'HVAC replacement', amount:42000, vendor:'Carrier Qatar', date:'2026-03-01', status:'In Progress'},
+    {id:6, compoundId:2, unit:'CS-218', desc:'Living room renovation', amount:18200, vendor:'Decor Qatar', date:'2026-01-28', status:'Approved'},
+    {id:7, compoundId:2, unit:'CS-214', desc:'Plumbing overhaul', amount:25000, vendor:'Gulf Plumb', date:'2026-02-05', status:'Approved'},
+    {id:8, compoundId:2, unit:'CS-320', desc:'Flooring replacement', amount:31000, vendor:'FloorTech', date:'2026-02-20', status:'In Progress'},
+    {id:9, compoundId:3, unit:'RB-3092', desc:'Penthouse renovation', amount:96100, vendor:'Luxury Homes', date:'2026-01-10', status:'In Progress'},
+    {id:10, compoundId:3, unit:'RB-3142', desc:'Balcony waterproofing', amount:22000, vendor:'ProSeal', date:'2026-01-30', status:'Approved'},
+    {id:11, compoundId:3, unit:'RB-2201', desc:'Electrical rewiring', amount:45000, vendor:'ElecPro', date:'2026-02-25', status:'Pending'},
+    {id:12, compoundId:4, unit:'DM-101', desc:'Lobby upgrade', amount:55000, vendor:'Interior Pro', date:'2026-02-01', status:'Approved'},
+    {id:13, compoundId:4, unit:'DM-202', desc:'Painting & plastering', amount:28000, vendor:'ColorPro', date:'2026-03-05', status:'In Progress'},
+    {id:14, compoundId:5, unit:'SP-111', desc:'Gym renovation', amount:38000, vendor:'FitPro', date:'2026-01-20', status:'Approved'},
+    {id:15, compoundId:6, unit:'PG-401', desc:'Garden landscaping', amount:52000, vendor:'GreenPro', date:'2026-02-12', status:'In Progress'},
+    {id:16, compoundId:6, unit:'PG-205', desc:'Pool maintenance', amount:19500, vendor:'AquaCare', date:'2026-03-08', status:'Pending'},
+    {id:17, compoundId:7, unit:'EW-302', desc:'Roof waterproofing', amount:44000, vendor:'ProSeal', date:'2026-01-25', status:'Approved'},
+    {id:18, compoundId:8, unit:'NJ-501', desc:'Central lobby renovation', amount:87000, vendor:'Prestige Cont.', date:'2026-02-08', status:'In Progress'},
+    {id:19, compoundId:8, unit:'NJ-202', desc:'Elevator upgrade', amount:120000, vendor:'OTIS Qatar', date:'2026-02-28', status:'Pending'},
+    {id:20, compoundId:9, unit:'IAD-B1', desc:'Office fit-out floor 1', amount:95000, vendor:'OfficePro', date:'2026-01-18', status:'Approved'},
+    {id:21, compoundId:9, unit:'IAD-B2', desc:'Office fit-out floor 2', amount:95000, vendor:'OfficePro', date:'2026-02-15', status:'In Progress'},
+    {id:22, compoundId:9, unit:'IAD-B3', desc:'Server room renovation', amount:68000, vendor:'TechPro', date:'2026-03-01', status:'Pending'},
+  ];
+  saveData();
+}
+
+function saveData(){
+  localStorage.setItem('rbt_compounds', JSON.stringify(compounds));
+  localStorage.setItem('rbt_expenses', JSON.stringify(expenses));
+}
+
+// ===================== CALCULATIONS =====================
+function getSpent(cid){ return expenses.filter(e=>e.compoundId===cid).reduce((s,e)=>s+e.amount,0); }
+function getRemaining(c){ return c.budget - getSpent(c.id); }
+function getUtilPct(c){ return c.budget>0 ? Math.min((getSpent(c.id)/c.budget)*100,999) : 0; }
+function getStatus(c){
+  const pct = (getRemaining(c)/c.budget)*100;
+  if(c.budget===0) return 'none';
+  if(getRemaining(c)<0) return 'exceed';
+  if(pct>50) return 'good';
+  if(pct>=20) return 'warn';
+  return 'danger';
+}
+function getStatusBadge(c){
+  const s=getStatus(c);
+  const map={good:['s-good','✓ On Track'],warn:['s-warn','⚡ Watch'],danger:['s-danger','⚠ Critical'],exceed:['s-exceed','🔴 Exceeded'],none:['s-pending','— N/A']};
+  const [cls,lbl]=map[s]||map['none'];
+  return `<span class="status-badge ${cls}">${lbl}</span>`;
+}
+function progClass(c){
+  const s=getStatus(c);
+  const map={good:'green',warn:'orange',danger:'red',exceed:'dark-red'};
+  return map[s]||'green';
+}
+function fmtQAR(n){ return n.toLocaleString('en-QA',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+// ===================== RENDER HELPERS =====================
+function renderAll(){
+  renderStats();
+  renderDashSummary();
+  renderBudgetTable();
+  renderExpenses();
+  renderBreakdown();
+  renderCharts();
+  renderExceedBanners();
+  updateDropdowns();
+}
+
+function renderStats(){
+  const totalBudget = compounds.reduce((s,c)=>s+c.budget,0);
+  const totalSpent = compounds.reduce((s,c)=>s+getSpent(c.id),0);
+  const totalRemaining = totalBudget - totalSpent;
+  const activeProjects = compounds.length;
+  const cards = [
+    {label:'Total Budget',value:`QAR ${fmtQAR(totalBudget)}`,sub:`${compounds.length} compounds`,cls:'blue',icon:'💰'},
+    {label:'Total Spent',value:`QAR ${fmtQAR(totalSpent)}`,sub:`${expenses.length} work orders`,cls:'orange',icon:'📤'},
+    {label:'Total Remaining',value:`QAR ${fmtQAR(totalRemaining)}`,sub:totalBudget>0?`${((totalRemaining/totalBudget)*100).toFixed(1)}% available`:'',cls:totalRemaining<0?'red':'green',icon:'💎'},
+    {label:'Active Projects',value:activeProjects,sub:`${expenses.filter(e=>e.status==='In Progress').length} in progress`,cls:'blue',icon:'🏗️'}
+  ];
+  ['statsCards','analyticsCards'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.innerHTML=cards.map(c=>`<div class="stat-card ${c.cls}"><div class="stat-label">${c.label}</div><div class="stat-value">${c.value}</div><div class="stat-sub">${c.sub}</div></div>`).join('');
+  });
+}
+
+function summaryRow(c,i,extra=''){
+  const spent=getSpent(c.id),rem=getRemaining(c),util=getUtilPct(c),pct=Math.min(util,100);
+  const pc=progClass(c);
+  return `<tr>
+    <td class="mono">${i+1}</td>
+    <td><strong>${c.name}</strong></td>
+    <td class="mono amount-neutral">${fmtQAR(c.budget)}</td>
+    <td class="mono amount-neutral">${fmtQAR(spent)}</td>
+    <td class="mono ${rem<0?'amount-negative':'amount-positive'}">${rem<0?'-':''}${fmtQAR(Math.abs(rem))}</td>
+    <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill ${pc}" style="width:${pct}%"></div></div><div class="prog-pct">${util.toFixed(1)}%</div></div></td>
+    ${getStatusBadge(c).replace('<span','<td><span').replace('</span>','</span></td>')}
+    ${extra}
+  </tr>`;
+}
+
+function renderDashSummary(){
+  const b=document.getElementById('dashSummaryBody');
+  if(!b)return;
+  if(!compounds.length){b.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="icon">🏢</div><p>No compounds yet. Add your first compound.</p></div></td></tr>';return;}
+  b.innerHTML=compounds.map((c,i)=>summaryRow(c,i)).join('');
+}
+
+function renderBudgetTable(){
+  const b=document.getElementById('budgetTableBody');
+  if(!b)return;
+  if(!compounds.length){b.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="icon">🏢</div><p>No compounds yet.</p></div></td></tr>';return;}
+  b.innerHTML=compounds.map((c,i)=>{
+    const extra=`<td>${c.remarks||'<span style="color:var(--text-muted)">—</span>'}</td><td><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm btn-icon" onclick="editCompound(${c.id})" title="Edit">✏</button><button class="btn btn-danger btn-sm btn-icon" onclick="confirmDeleteCompound(${c.id})" title="Delete">🗑</button></div></td>`;
+    return summaryRow(c,i,extra);
+  }).join('');
+}
+
+// ===================== GET FILTERED EXPENSES =====================
+function getFilteredExpenses(){
+  let list=[...expenses];
+  const fc=document.getElementById('filterCompound')?.value;
+  const fs=document.getElementById('filterStatus')?.value;
+  const fd1=document.getElementById('filterDateFrom')?.value;
+  const fd2=document.getElementById('filterDateTo')?.value;
+  const fq=document.getElementById('filterSearch')?.value?.toLowerCase();
+  if(fc) list=list.filter(e=>e.compoundId==fc);
+  if(fs) list=list.filter(e=>e.status===fs);
+  if(fd1) list=list.filter(e=>e.date>=fd1);
+  if(fd2) list=list.filter(e=>e.date<=fd2);
+  if(fq) list=list.filter(e=>(e.unit+e.desc+(e.vendor||'')).toLowerCase().includes(fq));
+  return list;
+}
+
+function renderExpenses(){
+  const b=document.getElementById('expensesTableBody');
+  if(!b)return;
+  const list=getFilteredExpenses();
+  if(!list.length){b.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>No expenses found.</p></div></td></tr>';return;}
+  const statusMap={'Approved':'s-approved','In Progress':'s-progress','Pending':'s-pending'};
+  b.innerHTML=list.map((e,i)=>{
+    const c=compounds.find(x=>x.id===e.compoundId);
+    return `<tr>
+      <td class="mono">${i+1}</td>
+      <td><span style="background:rgba(46,117,182,0.12);color:#93C5FD;padding:2px 8px;border-radius:5px;font-size:12px">${c?c.name:'?'}</span></td>
+      <td class="mono">${e.unit}</td>
+      <td>${e.desc}</td>
+      <td class="mono amount-neutral">${fmtQAR(e.amount)}</td>
+      <td>${e.vendor||'—'}</td>
+      <td class="mono">${e.date}</td>
+      <td><span class="status-badge ${statusMap[e.status]||'s-pending'}">${e.status}</span></td>
+      <td><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm btn-icon" onclick="editExpense(${e.id})" title="Edit">✏</button><button class="btn btn-danger btn-sm btn-icon" onclick="confirmDeleteExpense(${e.id})" title="Delete">🗑</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBreakdown(){
+  const g=document.getElementById('compoundGrid');
+  if(!g)return;
+  if(!compounds.length){g.innerHTML='<div class="empty-state"><div class="icon">🏢</div><p>No compounds yet.</p></div>';return;}
+  g.innerHTML=compounds.map(c=>{
+    const exps=expenses.filter(e=>e.compoundId===c.id);
+    const spent=getSpent(c.id);
+    const rem=getRemaining(c);
+    const rows=exps.length?exps.map(e=>`<tr><td>${e.unit}</td><td>QAR ${fmtQAR(e.amount)}</td></tr>`).join(''):`<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:20px">No expenses recorded</td></tr>`;
+    return `<div class="compound-card">
+      <div class="compound-card-header"><h3>🏢 ${c.name}</h3>${getStatusBadge(c)}</div>
+      <div class="compound-card-body"><table><thead><tr><th>Unit</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="compound-card-footer"><span>Spent: <strong class="mono">${fmtQAR(spent)}</strong></span><span style="color:${rem<0?'var(--red)':'var(--green)'}">Rem: <strong class="mono">${rem<0?'-':''}${fmtQAR(Math.abs(rem))}</strong></span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderExceedBanners(){
+  const el=document.getElementById('exceed-banners');
+  if(!el)return;
+  const exceeded=compounds.filter(c=>getRemaining(c)<0);
+  el.innerHTML=exceeded.map(c=>`<div class="exceed-banner">⚠ <strong>${c.name}</strong> — Budget Exceeded by QAR ${fmtQAR(Math.abs(getRemaining(c)))}</div>`).join('');
+}
+
+// ===================== CHARTS =====================
+const CHART_COLORS=['#2E75B6','#22C55E','#F59E0B','#EF4444','#A78BFA','#34D399','#FB923C','#60A5FA','#F472B6'];
+
+function destroyChart(key){if(charts[key]){charts[key].destroy();delete charts[key];}}
+
+function renderCharts(){
+  const names=compounds.map(c=>c.name);
+  const budgets=compounds.map(c=>c.budget);
+  const spents=compounds.map(c=>getSpent(c.id));
+  const remaining=compounds.map(c=>Math.max(getRemaining(c),0));
+
+  destroyChart('bvs');
+  const bvs=document.getElementById('budgetVsSpentChart');
+  if(bvs && compounds.length){
+    charts['bvs']=new Chart(bvs,{type:'bar',data:{labels:names,datasets:[{label:'Budget',data:budgets,backgroundColor:'rgba(46,117,182,0.6)',borderColor:'#2E75B6',borderWidth:1},{label:'Spent',data:spents,backgroundColor:'rgba(239,68,68,0.5)',borderColor:'#EF4444',borderWidth:1}]},options:chartOpts()});
+  }
+
+  destroyChart('rem');
+  const rem=document.getElementById('remainingChart');
+  if(rem && compounds.length){
+    charts['rem']=new Chart(rem,{type:'doughnut',data:{labels:names,datasets:[{data:remaining,backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'#112236'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#7DA8CC',font:{size:11},boxWidth:12}}}}});
+  }
+
+  destroyChart('bar2');
+  const bar2=document.getElementById('barChart2');
+  if(bar2 && compounds.length){
+    charts['bar2']=new Chart(bar2,{type:'bar',data:{labels:names,datasets:[{label:'Budget',data:budgets,backgroundColor:'rgba(46,117,182,0.5)',borderColor:'#2E75B6',borderWidth:1},{label:'Spent',data:spents,backgroundColor:'rgba(245,158,11,0.5)',borderColor:'#F59E0B',borderWidth:1}]},options:chartOpts()});
+  }
+
+  destroyChart('monthly');
+  const monthly=document.getElementById('monthlyChart');
+  if(monthly){
+    const monthMap={};
+    expenses.forEach(e=>{const m=e.date.substring(0,7);monthMap[m]=(monthMap[m]||0)+e.amount;});
+    const months=Object.keys(monthMap).sort();
+    charts['monthly']=new Chart(monthly,{type:'line',data:{labels:months,datasets:[{label:'Monthly Spend (QAR)',data:months.map(m=>monthMap[m]),borderColor:'#22C55E',backgroundColor:'rgba(34,197,94,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#22C55E'}]},options:chartOpts()});
+  }
+
+  destroyChart('pie');
+  const pie=document.getElementById('pieChart');
+  if(pie && compounds.length){
+    charts['pie']=new Chart(pie,{type:'pie',data:{labels:names,datasets:[{data:spents,backgroundColor:CHART_COLORS,borderWidth:2,borderColor:'#112236'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#7DA8CC',font:{size:11},boxWidth:12}}}}});
+  }
+
+  destroyChart('util');
+  const util=document.getElementById('utilizationChart');
+  if(util && compounds.length){
+    const utils=compounds.map(c=>Math.min(getUtilPct(c),150));
+    charts['util']=new Chart(util,{type:'bar',data:{labels:names,datasets:[{label:'Utilization %',data:utils,backgroundColor:compounds.map(c=>{const s=getStatus(c);return s==='exceed'?'rgba(220,38,38,0.7)':s==='danger'?'rgba(239,68,68,0.7)':s==='warn'?'rgba(245,158,11,0.7)':'rgba(34,197,94,0.7)';}),borderWidth:1}]},options:{...chartOpts(),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y.toFixed(1)}%`}}},scales:{y:{beginAtZero:true,max:150,ticks:{callback:v=>v+'%',color:'#7DA8CC'},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#7DA8CC'},grid:{display:false}}}}});
+  }
+}
+
+function chartOpts(){
+  return {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7DA8CC',font:{size:11},boxWidth:12}}},scales:{y:{beginAtZero:true,ticks:{color:'#7DA8CC',callback:v=>'QAR '+v.toLocaleString()},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#7DA8CC',maxRotation:30},grid:{display:false}}}};
+}
+
+// ===================== DROPDOWNS =====================
+function updateDropdowns(){
+  const selects=['expenseCompound','filterCompound'];
+  selects.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const val=el.value;
+    el.innerHTML=(id==='filterCompound'?'<option value="">All Compounds</option>':'<option value="">— Select Compound —</option>')+compounds.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+    el.value=val;
+  });
+}
+
+// ===================== COMPOUND CRUD =====================
+function saveCompound(){
+  const name=document.getElementById('compoundName').value.trim();
+  const budget=parseFloat(document.getElementById('compoundBudget').value);
+  const remarks=document.getElementById('compoundRemarks').value.trim();
+  const editId=document.getElementById('editCompoundId').value;
+  const alertEl=document.getElementById('compoundAlert');
+  if(!name){showAlert(alertEl,'Compound name is required.','danger');return;}
+  if(isNaN(budget)||budget<0){showAlert(alertEl,'Enter a valid budget amount (≥ 0).','danger');return;}
+  if(editId){
+    const c=compounds.find(x=>x.id==editId);
+    if(c){c.name=name;c.budget=budget;c.remarks=remarks;}
+  } else {
+    const newId=compounds.length?Math.max(...compounds.map(c=>c.id))+1:1;
+    compounds.push({id:newId,name,budget,remarks,createdAt:new Date().toISOString()});
+  }
+  saveData();renderAll();closeModal('addCompoundModal');
+  toast(editId?'Compound updated.':'Compound added successfully.','success');
+}
+
+function editCompound(id){
+  const c=compounds.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('editCompoundId').value=id;
+  document.getElementById('compoundName').value=c.name;
+  document.getElementById('compoundBudget').value=c.budget;
+  document.getElementById('compoundRemarks').value=c.remarks||'';
+  document.getElementById('compoundModalTitle').textContent='Edit Compound';
+  document.getElementById('compoundAlert').className='alert';
+  openModal('addCompoundModal');
+}
+
+function confirmDeleteCompound(id){
+  const c=compounds.find(x=>x.id===id);
+  const cnt=expenses.filter(e=>e.compoundId===id).length;
+  document.getElementById('deleteMessage').innerHTML=`Are you sure you want to delete <strong>${c.name}</strong>?<br><br>This will also delete <strong>${cnt} expense(s)</strong> associated with this compound. This action cannot be undone.`;
+  document.getElementById('deleteConfirmBtn').onclick=()=>{deleteCompound(id);closeModal('deleteModal');};
+  openModal('deleteModal');
+}
+
+function deleteCompound(id){
+  compounds=compounds.filter(c=>c.id!==id);
+  expenses=expenses.filter(e=>e.compoundId!==id);
+  saveData();renderAll();toast('Compound deleted.','error');
+}
+
+// ===================== EXPENSE CRUD =====================
+function saveExpense(){
+  const compoundId=parseInt(document.getElementById('expenseCompound').value);
+  const unit=document.getElementById('expenseUnit').value.trim();
+  const desc=document.getElementById('expenseDesc').value.trim();
+  const amount=parseFloat(document.getElementById('expenseAmount').value);
+  const vendor=document.getElementById('expenseVendor').value.trim();
+  const date=document.getElementById('expenseDate').value;
+  const status=document.getElementById('expenseStatus').value;
+  const editId=document.getElementById('editExpenseId').value;
+  const alertEl=document.getElementById('expenseAlert');
+  if(!compoundId){showAlert(alertEl,'Please select a compound.','danger');return;}
+  if(!unit){showAlert(alertEl,'Unit number is required.','danger');return;}
+  if(!desc){showAlert(alertEl,'Description is required.','danger');return;}
+  if(isNaN(amount)||amount<0){showAlert(alertEl,'Enter a valid expense amount (≥ 0).','danger');return;}
+  if(!date){showAlert(alertEl,'Please select a date.','danger');return;}
+  const c=compounds.find(x=>x.id===compoundId);
+  if(editId){
+    const e=expenses.find(x=>x.id==editId);
+    if(e){e.compoundId=compoundId;e.unit=unit;e.desc=desc;e.amount=amount;e.vendor=vendor;e.date=date;e.status=status;}
+  } else {
+    const newId=expenses.length?Math.max(...expenses.map(e=>e.id))+1:1;
+    expenses.push({id:newId,compoundId,unit,desc,amount,vendor,date,status,createdAt:new Date().toISOString()});
+  }
+  const newSpent=getSpent(compoundId);
+  const newRem=c.budget-newSpent;
+  saveData();renderAll();closeModal('addExpenseModal');
+  if(newRem<0){
+    toast(`⚠ Budget exceeded for ${c.name} by QAR ${fmtQAR(Math.abs(newRem))}!`,'error');
+  } else {
+    toast(editId?'Expense updated.':'Expense added successfully.','success');
+  }
+}
+
+function editExpense(id){
+  const e=expenses.find(x=>x.id===id);
+  if(!e)return;
+  document.getElementById('editExpenseId').value=id;
+  document.getElementById('expenseCompound').value=e.compoundId;
+  document.getElementById('expenseUnit').value=e.unit;
+  document.getElementById('expenseDesc').value=e.desc;
+  document.getElementById('expenseAmount').value=e.amount;
+  document.getElementById('expenseVendor').value=e.vendor||'';
+  document.getElementById('expenseDate').value=e.date;
+  document.getElementById('expenseStatus').value=e.status;
+  document.getElementById('expenseModalTitle').textContent='Edit Expense';
+  document.getElementById('expenseAlert').className='alert';
+  openModal('addExpenseModal');
+}
+
+function confirmDeleteExpense(id){
+  const e=expenses.find(x=>x.id===id);
+  document.getElementById('deleteMessage').innerHTML=`Delete expense for unit <strong>${e.unit}</strong> — QAR ${fmtQAR(e.amount)}?`;
+  document.getElementById('deleteConfirmBtn').onclick=()=>{deleteExpense(id);closeModal('deleteModal');};
+  openModal('deleteModal');
+}
+
+function deleteExpense(id){
+  expenses=expenses.filter(e=>e.id!==id);
+  saveData();renderAll();toast('Expense deleted.','error');
+}
+
+// ===================== EXPORT EXPENSES — EXCEL =====================
+function exportExpensesExcel(){
+  const list = getFilteredExpenses();
+  if(!list.length){ toast('No expenses to export.','error'); return; }
+
+  // Build worksheet data
+  const wsData = [
+    ['Gulf United Real Estates — Renovation Budget Tracker 2026'],
+    ['Expenses Report — Generated: ' + new Date().toLocaleDateString('en-QA')],
+    [],
+    ['SN','Compound','Unit No.','Description','Amount (QAR)','Approved Date','Requested Date','Status']
+  ];
+  let total = 0;
+  list.forEach((e, i) => {
+    const c = compounds.find(x => x.id === e.compoundId);
+    wsData.push([
+      i + 1,
+      c ? c.name : '?',
+      e.unit,
+      e.desc,
+      e.amount,
+      e.vendor || '',
+      e.date,
+      e.status
+    ]);
+    total += e.amount;
+  });
+  wsData.push([]);
+  wsData.push(['', '', '', 'TOTAL', total, '', '', '']);
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths
+  ws['!cols'] = [
+    {wch:5},{wch:18},{wch:14},{wch:30},{wch:16},{wch:16},{wch:16},{wch:14}
+  ];
+
+  // Merge title cell A1 across columns
+  ws['!merges'] = [
+    {s:{r:0,c:0}, e:{r:0,c:7}},
+    {s:{r:1,c:0}, e:{r:1,c:7}}
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Expenses');
+  XLSX.writeFile(wb, `expenses_report_${new Date().toISOString().split('T')[0]}.xlsx`);
+  toast('Excel file downloaded.','success');
+}
+
+// ===================== EXPORT EXPENSES — PDF =====================
+function exportExpensesPDF(){
+  const list = getFilteredExpenses();
+  if(!list.length){ toast('No expenses to export.','error'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  const pageW = doc.internal.pageSize.getWidth();
+  const today = new Date().toLocaleDateString('en-QA', {year:'numeric',month:'long',day:'numeric'});
+
+  // Header bar
+  doc.setFillColor(31, 78, 120);
+  doc.rect(0, 0, pageW, 22, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Gulf United Real Estates — Renovation Budget Tracker 2026', 14, 10);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Expenses Report', 14, 17);
+  doc.text(`Generated: ${today}`, pageW - 14, 17, {align:'right'});
+
+  // Active filter notice
+  let filterNote = '';
+  const fc = document.getElementById('filterCompound')?.value;
+  const fs = document.getElementById('filterStatus')?.value;
+  if(fc){ const c=compounds.find(x=>x.id==fc); if(c) filterNote += `Compound: ${c.name}  `; }
+  if(fs) filterNote += `Status: ${fs}  `;
+  if(filterNote){
+    doc.setTextColor(100,150,200);
+    doc.setFontSize(8);
+    doc.text('Filters: ' + filterNote.trim(), 14, 28);
+  }
+
+  // Summary strip
+  const total = list.reduce((s,e)=>s+e.amount,0);
+  const approved = list.filter(e=>e.status==='Approved').reduce((s,e)=>s+e.amount,0);
+  const pending = list.filter(e=>e.status==='Pending').reduce((s,e)=>s+e.amount,0);
+  const inProgress = list.filter(e=>e.status==='In Progress').reduce((s,e)=>s+e.amount,0);
+
+  const summaryY = filterNote ? 32 : 28;
+  doc.setFillColor(22, 43, 68);
+  doc.roundedRect(14, summaryY, pageW-28, 14, 2, 2, 'F');
+  doc.setTextColor(180, 210, 240);
+  doc.setFontSize(8);
+  const col = (pageW-28)/4;
+  [
+    [`Total: QAR ${fmtQAR(total)}`, `${list.length} records`],
+    [`Approved: QAR ${fmtQAR(approved)}`, `${list.filter(e=>e.status==='Approved').length} items`],
+    [`In Progress: QAR ${fmtQAR(inProgress)}`, `${list.filter(e=>e.status==='In Progress').length} items`],
+    [`Pending: QAR ${fmtQAR(pending)}`, `${list.filter(e=>e.status==='Pending').length} items`]
+  ].forEach(([line1, line2], idx) => {
+    const x = 14 + col * idx + col/2;
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(230, 241, 251);
+    doc.text(line1, x, summaryY+6, {align:'center'});
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(120, 170, 210);
+    doc.text(line2, x, summaryY+11, {align:'center'});
+  });
+
+  // Table
+  const tableStartY = summaryY + 18;
+  const statusColors = {
+    'Approved': [34,197,94],
+    'In Progress': [251,191,36],
+    'Pending': [96,165,250]
+  };
+
+  doc.autoTable({
+    startY: tableStartY,
+    head: [['#','Compound','Unit No.','Description','Amount (QAR)','Approved Date','Req. Date','Status']],
+    body: list.map((e,i) => {
+      const c = compounds.find(x=>x.id===e.compoundId);
+      return [
+        i+1,
+        c ? c.name : '?',
+        e.unit,
+        e.desc,
+        'QAR ' + fmtQAR(e.amount),
+        e.vendor || '—',
+        e.date,
+        e.status
+      ];
+    }),
+    foot: [['','','','TOTAL','QAR ' + fmtQAR(total),'','','']],
+    styles: {
+      fontSize: 8,
+      cellPadding: 3,
+      textColor: [220, 235, 250],
+      lineColor: [30, 60, 100],
+      lineWidth: 0.2
+    },
+    headStyles: {
+      fillColor: [46, 117, 182],
+      textColor: [255,255,255],
+      fontStyle: 'bold',
+      fontSize: 8
+    },
+    footStyles: {
+      fillColor: [22, 43, 68],
+      textColor: [251, 191, 36],
+      fontStyle: 'bold',
+      fontSize: 8
+    },
+    alternateRowStyles: {
+      fillColor: [17, 34, 54]
+    },
+    bodyStyles: {
+      fillColor: [13, 27, 42]
+    },
+    columnStyles: {
+      0: {halign:'center', cellWidth:10},
+      1: {cellWidth:28},
+      2: {cellWidth:22},
+      3: {cellWidth:52},
+      4: {halign:'right', cellWidth:28, textColor:[251,191,36]},
+      5: {cellWidth:26},
+      6: {cellWidth:22},
+      7: {cellWidth:22, halign:'center'}
+    },
+    didDrawCell: (data) => {
+      // Color status column text
+      if(data.section==='body' && data.column.index===7){
+        const status = list[data.row.index]?.status;
+        const col = statusColors[status];
+        if(col){
+          data.cell.styles.textColor = col;
+        }
+      }
+    },
+    margin: { left: 14, right: 14 }
+  });
+
+  // Footer on each page
+  const pageCount = doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(80,120,160);
+    doc.text(`Gulf United Real Estates • Confidential • Page ${i} of ${pageCount}`, pageW/2, doc.internal.pageSize.getHeight()-6, {align:'center'});
+  }
+
+  doc.save(`expenses_report_${new Date().toISOString().split('T')[0]}.pdf`);
+  toast('PDF downloaded.','success');
+}
+
+// ===================== BUDGET EXPORT (existing, renamed) =====================
+function exportBudgetCSV(){
+  const rows=[['SN','Compound Name','Total Budget (QAR)','Spent (QAR)','Remaining (QAR)','Utilization %','Remarks']];
+  compounds.forEach((c,i)=>{
+    rows.push([i+1,c.name,c.budget,getSpent(c.id),getRemaining(c),getUtilPct(c).toFixed(1),c.remarks||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='renovation_budget_summary.csv';
+  a.click();
+  toast('CSV exported.','success');
+}
+
+function exportPDF(){
+  window.print();
+}
+
+// ===================== UTILS =====================
+function showAlert(el,msg,type){
+  el.textContent=msg;
+  el.className=`alert alert-${type} show`;
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const d=document.createElement('div');
+  d.className=`toast-item ${type}`;
+  d.innerHTML=(type==='success'?'✅ ':'❌ ')+msg;
+  t.appendChild(d);
+  setTimeout(()=>d.remove(),3500);
+}
+
+function openModal(id){
+  if(id==='addCompoundModal'){
+    const editId=document.getElementById('editCompoundId');
+    if(!editId.value){
+      document.getElementById('compoundName').value='';
+      document.getElementById('compoundBudget').value='';
+      document.getElementById('compoundRemarks').value='';
+      document.getElementById('compoundModalTitle').textContent='Add New Compound';
+      document.getElementById('compoundAlert').className='alert';
+      editId.value='';
+    }
+  }
+  if(id==='addExpenseModal'){
+    const editId=document.getElementById('editExpenseId');
+    if(!editId.value){
+      document.getElementById('expenseCompound').value='';
+      document.getElementById('expenseUnit').value='';
+      document.getElementById('expenseDesc').value='';
+      document.getElementById('expenseAmount').value='';
+      document.getElementById('expenseVendor').value='';
+      document.getElementById('expenseDate').value=new Date().toISOString().split('T')[0];
+      document.getElementById('expenseStatus').value='Pending';
+      document.getElementById('expenseModalTitle').textContent='Add New Expense';
+      document.getElementById('expenseAlert').className='alert';
+      editId.value='';
+    }
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.getElementById('editCompoundId').value='';
+  document.getElementById('editExpenseId').value='';
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id);});
+});
+
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{if(b.getAttribute('onclick')?.includes(name))b.classList.add('active');});
+  if(name==='charts'||name==='dashboard') setTimeout(renderCharts,50);
+}
+
+function clearFilters(){
+  document.getElementById('filterCompound').value='';
+  document.getElementById('filterStatus').value='';
+  document.getElementById('filterDateFrom').value='';
+  document.getElementById('filterDateTo').value='';
+  document.getElementById('filterSearch').value='';
+  renderExpenses();
+}
+
+// ===================== INIT =====================
+seedData();
+renderAll();
+</script>
+</body>
+</html>
